@@ -305,6 +305,12 @@ private void test_settings_bindings () {
     own.set_boolean ("show-a11y", true);
     until (() => tile (panel, "Screen Reader") != null, "accessibility tiles again");
     assert_nonnull (child_of_type<QuickSettings.TextScale> (panel));
+    // Written again without a change: they stay
+    own.set_boolean ("show-a11y", true);
+    pump (100);
+    assert_nonnull (tile (panel, "Screen Reader"));
+    assert_nonnull (tile (panel, "Onscreen Keyboard"));
+    assert_nonnull (child_of_type<QuickSettings.TextScale> (panel));
 }
 
 private void test_text_scale () {
@@ -561,6 +567,10 @@ private void test_greeter () {
     assert_null (tile (greeter, "Dark Mode"));
     assert_nonnull (tile (greeter, "Screen Reader"));
     assert_null (child_of_type<QuickSettings.GraphicsMode> (greeter));
+    // The login screen offers them whatever the setting says
+    new Settings ("io.elementary.desktop.quick-settings").set_boolean ("show-a11y", false);
+    pump (100);
+    assert_nonnull (tile (greeter, "Screen Reader"));
     assert_null (child_of_type<QuickSettings.AvatarButton> (greeter));
     bool done = false;
     greeter.update_user_tooltip.begin (() => done = true);
@@ -602,12 +612,7 @@ private void reset_settings () {
     for (int i = 0; i < keys.length; i += 2) {
         new Settings (keys[i]).reset (keys[i + 1]);
     }
-    /* Only written when it has to be: the panel takes the accessibility tiles away on any change that finds them
-     * already shown */
-    var own = new Settings ("io.elementary.desktop.quick-settings");
-    if (!own.get_boolean ("show-a11y")) {
-        own.set_boolean ("show-a11y", true);
-    }
+    new Settings ("io.elementary.desktop.quick-settings").set_boolean ("show-a11y", true);
 }
 
 private void tear_down (void* fixture) {

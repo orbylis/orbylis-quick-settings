@@ -144,7 +144,12 @@ public class QuickSettings.PopoverWidget : Gtk.Box {
         }
 
         glib_settings.changed["show-a11y"].connect (() => {
-            if (glib_settings.get_boolean ("show-a11y") && screen_reader.parent == null) {
+            var show = server_type == GREETER || glib_settings.get_boolean ("show-a11y");
+            if (show == (screen_reader.parent != null)) {
+                return;
+            }
+
+            if (show) {
                 toggle_box.append (screen_reader);
                 toggle_box.append (onscreen_keyboard);
 
