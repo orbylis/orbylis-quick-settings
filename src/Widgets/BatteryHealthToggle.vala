@@ -39,14 +39,19 @@ public class QuickSettings.BatteryHealthToggle : SettingsToggle {
         try {
             upower = yield Bus.get_proxy (SYSTEM, UPOWER_NAME, UPOWER_PATH);
 
-            foreach (unowned var path in upower.enumerate_devices ()) {
+            // Listening first, so nothing that appears while the list is on its way is missed
+            upower.device_added.connect (on_device_added);
+
+            foreach (var path in yield upower.enumerate_devices ()) {
                 yield add_device (path);
             }
-
-            upower.device_added.connect ((path) => add_device.begin (path));
         } catch (Error e) {
             info ("UPower isn't available, so no battery health toggle: %s", e.message);
         }
+    }
+
+    private void on_device_added (ObjectPath path) {
+        add_device.begin (path);
     }
 
     private async void add_device (string path) {
@@ -55,6 +60,13 @@ public class QuickSettings.BatteryHealthToggle : SettingsToggle {
 
             if (device.device_type != DEVICE_TYPE_BATTERY || !device.power_supply || !device.charge_threshold_supported) {
                 return;
+            }
+
+            // It may have been both listed and announced
+            for (int i = 0; i < batteries.length; i++) {
+                if (batteries[i].g_object_path == path) {
+                    return;
+                }
             }
 
             device.g_properties_changed.connect (sync);

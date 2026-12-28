@@ -9,13 +9,14 @@
 
 public class QuickSettings.UserList : Gtk.Box {
     private Gtk.Popover? popover;
-    private UserRow current_user_row;
+    private Gtk.ListBox current_user_list_box;
+    // Made when the page is first shown and the accounts service has answered
+    private UserRow? current_user_row;
+    private SessionInterface? session_interface;
+    private bool waiting_for_accounts = false;
 
     construct {
-        current_user_row = new UserRow (UserManager.get_current_user ());
-
-        var current_user_list_box = new Gtk.ListBox ();
-        current_user_list_box.append (current_user_row);
+        current_user_list_box = new Gtk.ListBox ();
 
         var settings_button = new Wingpanel.PopoverMenuItem () {
             text = _("User Accounts Settings…")
@@ -26,35 +27,61 @@ public class QuickSettings.UserList : Gtk.Box {
         append (new Gtk.Separator (HORIZONTAL));
         append (settings_button);
 
-        settings_button.clicked.connect (() => {
-            show_settings ();
-        });
+        settings_button.clicked.connect (show_settings);
+        map.connect (on_map);
 
         realize.connect (() => {
             popover = (Gtk.Popover) get_ancestor (typeof (Gtk.Popover));
         });
 
         UserManager.setup_session_interface.begin ((obj, res) => {
-            var session_interface = UserManager.setup_session_interface.end (res);
+            session_interface = UserManager.setup_session_interface.end (res);
+        });
+    }
 
-            current_user_row.logout.connect (() => {
-                popover.popdown ();
+    private void on_map () {
+        unowned var manager = UserManager.get_usermanager ();
+        if (manager.is_loaded) {
+            add_current_user ();
+        } else if (!waiting_for_accounts) {
+            // Until then there is no telling who this is, and no account would mean a guest
+            waiting_for_accounts = true;
+            manager.notify["is-loaded"].connect (add_current_user);
+        }
+    }
 
-                session_interface.logout.begin (0, (obj, res) => {
-                    try {
-                        session_interface.logout.end (res);
-                    } catch (Error e) {
-                        if (!(e is GLib.IOError.CANCELLED)) {
-                            warning ("Unable to open logout dialog: %s", e.message);
-                        }
-                    }
-                });
-            });
+    private void add_current_user () {
+        if (current_user_row != null) {
+            return;
+        }
+
+        current_user_row = new UserRow (UserManager.get_current_user ());
+        current_user_row.logout.connect (log_out);
+        current_user_list_box.append (current_user_row);
+    }
+
+    private void log_out () {
+        if (session_interface == null) {
+            return;
+        }
+
+        popover.popdown ();
+
+        session_interface.logout.begin (0, (obj, res) => {
+            try {
+                session_interface.logout.end (res);
+            } catch (Error e) {
+                if (!(e is GLib.IOError.CANCELLED)) {
+                    warning ("Unable to open logout dialog: %s", e.message);
+                }
+            }
         });
     }
 
     public void update_all () {
-        current_user_row.update_state.begin ();
+        if (current_user_row != null) {
+            current_user_row.update_state.begin ();
+        }
     }
 
     private void show_settings () {

@@ -228,7 +228,8 @@ public class QuickSettings.GraphicsMode : Gtk.Box {
 
         if (restart) {
             try {
-                Login1Manager.get_default ().proxy.reboot (true);
+                var manager = yield Login1Manager.get_default ().get_manager ();
+                yield manager.reboot (true);
             } catch (Error e) {
                 warning ("Could not restart: %s", e.message);
             }

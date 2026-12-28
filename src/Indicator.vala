@@ -53,27 +53,32 @@ public class QuickSettings.Indicator : Wingpanel.Indicator {
 
         current_dialog.cancelled.connect (() => server.canceled ());
         current_dialog.logout.connect (() => server.confirmed_logout ());
-        current_dialog.shutdown.connect (() => {
-            try {
-                // See https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html for flags values
-                // #define SD_LOGIND_ROOT_CHECK_INHIBITORS (UINT64_C(1) << 0) == 1
-                Login1Manager.get_default ().proxy.power_off_with_flags (1);
-            } catch (Error e) {
-                warning ("Unable to shutdown: %s", e.message);
-            }
-        });
-
-        current_dialog.reboot.connect (() => {
-            try {
-                // See https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html for flags values
-                // #define SD_LOGIND_KEXEC_REBOOT (UINT64_C(1) << 1) == 2
-                Login1Manager.get_default ().proxy.reboot_with_flags (2);
-            } catch (Error e) {
-                warning ("Unable to reboot: %s", e.message);
-            }
-        });
+        current_dialog.shutdown.connect (() => power_off.begin ());
+        current_dialog.reboot.connect (() => reboot.begin ());
 
         current_dialog.present ();
+    }
+
+    private async void power_off () {
+        try {
+            // See https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html for flags values
+            // #define SD_LOGIND_ROOT_CHECK_INHIBITORS (UINT64_C(1) << 0) == 1
+            var manager = yield Login1Manager.get_default ().get_manager ();
+            yield manager.power_off_with_flags (1);
+        } catch (Error e) {
+            warning ("Unable to shutdown: %s", e.message);
+        }
+    }
+
+    private async void reboot () {
+        try {
+            // See https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html for flags values
+            // #define SD_LOGIND_KEXEC_REBOOT (UINT64_C(1) << 1) == 2
+            var manager = yield Login1Manager.get_default ().get_manager ();
+            yield manager.reboot_with_flags (2);
+        } catch (Error e) {
+            warning ("Unable to reboot: %s", e.message);
+        }
     }
 
     public override Gtk.Widget get_display_widget () {

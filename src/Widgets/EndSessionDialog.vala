@@ -23,6 +23,8 @@ public class QuickSettings.EndSessionDialog : Granite.MessageDialog {
     public EndSessionDialogType dialog_type { get; construct; }
 
     private Gtk.CheckButton? updates_check_button;
+    private Gtk.Button? restart_button;
+    private Gtk.Button confirm_button;
 
     public EndSessionDialog (QuickSettings.EndSessionDialogType type) {
         Object (dialog_type: type);
@@ -55,35 +57,19 @@ public class QuickSettings.EndSessionDialog : Granite.MessageDialog {
          * (which is sent for shutdown as described above)
          */
         if (dialog_type == EndSessionDialogType.RESTART) {
-            var confirm_restart = (Gtk.Button) add_button (_("Restart"), 1);
-            confirm_restart.clicked.connect (() => {
-                set_offline_trigger (REBOOT); // This will just do nothing if no updates are available
-                reboot ();
-                close ();
+            restart_button = (Gtk.Button) add_button (_("Restart"), 1);
+            restart_button.clicked.connect (() => {
+                end_session.begin (REBOOT);
             });
         }
 
         var cancel = (Gtk.Button) add_button (_("Cancel"), Gtk.ResponseType.CANCEL);
 
-        var confirm = (Gtk.Button) add_button (button_text, Gtk.ResponseType.ACCEPT);
-        confirm.add_css_class (Granite.CssClass.DESTRUCTIVE);
+        confirm_button = (Gtk.Button) add_button (button_text, Gtk.ResponseType.ACCEPT);
+        confirm_button.add_css_class (Granite.CssClass.DESTRUCTIVE);
 
         if (dialog_type != LOGOUT) {
-            bool has_prepared_updates = false;
-            try {
-                has_prepared_updates = Pk.offline_get_prepared_ids ().length > 0;
-            } catch (Error e) {
-                warning ("Failed to check for prepared updates, assuming no: %s", e.message);
-            }
-
-            if (has_prepared_updates) {
-                updates_check_button = new Gtk.CheckButton () {
-                    active = true,
-                    label = _("Install pending system updates"),
-                };
-
-                custom_bin.append (updates_check_button);
-            }
+            offer_updates.begin ();
         }
 
         cancel.grab_focus ();
@@ -107,46 +93,63 @@ public class QuickSettings.EndSessionDialog : Granite.MessageDialog {
 
         ((Gtk.Widget) this).add_controller (key_controller);
 
-        confirm.clicked.connect (() => {
-            if (dialog_type == EndSessionDialogType.RESTART || dialog_type == EndSessionDialogType.SHUTDOWN) {
-                if (set_offline_trigger (POWER_OFF)) {
-                    reboot ();
-                } else {
-                    shutdown ();
-                }
-            } else {
+        confirm_button.clicked.connect (() => {
+            if (dialog_type == LOGOUT) {
                 logout ();
+                close ();
+            } else {
+                end_session.begin (POWER_OFF);
             }
-
-            close ();
         });
 
         ((Gtk.Widget) this).realize.connect (() => Idle.add_once (() => init_wl ()));
     }
 
-    private bool set_offline_trigger (Pk.OfflineAction action) {
-        if (updates_check_button == null) {
-            return false;
+    // The choices wait until it is known whether there are updates to offer with them
+    private async void offer_updates () {
+        set_choices_sensitive (false);
+
+        bool has_prepared_updates = false;
+        try {
+            has_prepared_updates = yield OfflineUpdates.get_default ().check_prepared ();
+        } catch (Error e) {
+            warning ("Failed to check for prepared updates, assuming no: %s", e.message);
         }
 
-        if (updates_check_button.active) {
-            try {
-                Pk.offline_trigger (action);
-                return true;
-            } catch (Error e) {
-                critical ("Failed to set offline trigger for updates: %s", e.message);
-            }
+        if (has_prepared_updates) {
+            updates_check_button = new Gtk.CheckButton () {
+                active = true,
+                label = _("Install pending system updates"),
+            };
+
+            custom_bin.append (updates_check_button);
+        }
+
+        set_choices_sensitive (true);
+    }
+
+    private void set_choices_sensitive (bool value) {
+        confirm_button.sensitive = value;
+        if (restart_button != null) {
+            restart_button.sensitive = value;
+        }
+    }
+
+    // REBOOT restarts; POWER_OFF shuts down, unless updates are to be installed, which takes a restart
+    private async void end_session (Pk.OfflineAction action) {
+        var install = false;
+        if (updates_check_button != null) {
+            visible = false;
+            install = yield OfflineUpdates.get_default ().set_install (updates_check_button.active, action);
+        }
+
+        if (action == REBOOT || install) {
+            reboot ();
         } else {
-            try {
-                if (Pk.offline_get_action () != UNSET) {
-                    Pk.offline_cancel ();
-                }
-            } catch (Error e) {
-                critical ("Failed to check/cancel offline trigger for updates: %s", e.message);
-            }
+            shutdown ();
         }
 
-        return false;
+        close ();
     }
 
     public void registry_handle_global (Wl.Registry wl_registry, uint32 name, string @interface, uint32 version) {

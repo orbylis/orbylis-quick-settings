@@ -3,9 +3,11 @@
  * SPDX-FileCopyrightText: 2024 elementary, Inc. (https://elementary.io)
  */
 
- public class QuickSettings.AvatarButton : Granite.Bin {
+public class QuickSettings.AvatarButton : Granite.Bin {
     private Act.User? user = null;
     private Adw.Avatar avatar;
+    private bool stale = false;
+    private AvatarLoader picture;
 
     construct {
         avatar = new Adw.Avatar (32, null, true);
@@ -27,46 +29,52 @@
         avatar.remove_css_class ("color14");
 
         child = avatar;
+        picture = new AvatarLoader (avatar);
 
-        if (UserManager.get_usermanager ().is_loaded) {
+        unowned var manager = UserManager.get_usermanager ();
+        if (manager.is_loaded) {
             update_current_user ();
         } else {
-            UserManager.get_usermanager ().notify["is-loaded"].connect (() => {
-                update_current_user ();
-            });
+            manager.notify["is-loaded"].connect (update_current_user);
         }
 
-        UserManager.get_usermanager ().user_is_logged_in_changed.connect (() => {
-            update_current_user ();
-        });
+        manager.user_is_logged_in_changed.connect (update_current_user);
+        map.connect (refresh);
     }
 
     private void update_current_user () {
-        user = UserManager.get_current_user ();
-
-        if (user != null) {
-            user.changed.connect (() => {
-                update ();
-            });
-
-            update ();
-        }
-    }
-
-    private Gdk.Texture? get_avatar_icon () {
-        try {
-            return Gdk.Texture.from_filename (user.get_icon_file ());
-        } catch {
-            return null;
-        }
-    }
-
-    private void update () {
-        if (user == null) {
+        var current_user = UserManager.get_current_user ();
+        if (current_user == user) {
             return;
         }
 
-        avatar.text = user.real_name;
-        avatar.custom_image = get_avatar_icon ();
+        if (user != null) {
+            user.changed.disconnect (on_user_changed);
+        }
+
+        user = current_user;
+
+        if (user != null) {
+            user.changed.connect (on_user_changed);
+            on_user_changed ();
+        }
     }
- }
+
+    private void on_user_changed () {
+        stale = true;
+
+        if (get_mapped ()) {
+            refresh ();
+        }
+    }
+
+    private void refresh () {
+        if (!stale || user == null) {
+            return;
+        }
+
+        stale = false;
+        avatar.text = user.real_name;
+        picture.show (user.get_icon_file ());
+    }
+}

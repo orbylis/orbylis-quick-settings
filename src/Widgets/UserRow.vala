@@ -19,6 +19,10 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
     private Adw.Avatar avatar;
     private Gtk.Label fullname_label;
     private Gtk.Label status_label;
+    private Gtk.Button? logout_button;
+    private Settings? keybinding_settings;
+    private bool stale = false;
+    private AvatarLoader picture;
 
     public UserRow (Act.User? user) {
         Object (user: user);
@@ -59,14 +63,12 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
             avatar.remove_css_class ("color13");
             avatar.remove_css_class ("color14");
         } else {
-            avatar = new Adw.Avatar (pixel_size, fullname, true) {
-                custom_image = get_avatar_icon ()
-            };
+            avatar = new Adw.Avatar (pixel_size, fullname, true);
 
-            user.changed.connect (() => {
-                update_state.begin ();
-            });
+            user.changed.connect (on_user_changed);
         }
+
+        picture = new AvatarLoader (avatar);
 
         var grid = new Gtk.Grid () {
             column_spacing = 12
@@ -79,7 +81,7 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
         child = grid;
 
         if (user == UserManager.get_current_user ()) {
-            var logout_button = new Gtk.Button.from_icon_name ("system-log-out-symbolic") {
+            logout_button = new Gtk.Button.from_icon_name ("system-log-out-symbolic") {
                 tooltip_text = _("Log Out…"),
                 hexpand = true,
                 halign = END,
@@ -89,31 +91,39 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
 
             grid.attach (logout_button, 2, 0, 2, 2);
 
-            var keybinding_settings = new Settings ("org.gnome.settings-daemon.plugins.media-keys");
+            keybinding_settings = new Settings ("org.gnome.settings-daemon.plugins.media-keys");
+            keybinding_settings.changed["logout"].connect (update_logout_tooltip);
+            update_logout_tooltip ();
 
-            logout_button.tooltip_markup = Granite.markup_accel_tooltip (
-                keybinding_settings.get_strv ("logout"), _("Log Out…")
-            );
-
-            keybinding_settings.changed["logout"].connect (() => {
-                logout_button.tooltip_markup = Granite.markup_accel_tooltip (
-                    keybinding_settings.get_strv ("logout"), _("Log Out…")
-                );
-            });
-
-            logout_button.clicked.connect (() => {
-                logout ();
-            });
+            logout_button.clicked.connect (on_logout_clicked);
         }
 
+        map.connect (on_map);
         update_state.begin ();
     }
 
-    private Gdk.Texture? get_avatar_icon () {
-        try {
-            return Gdk.Texture.from_filename (user.get_icon_file ());
-        } catch {
-            return null;
+    private void update_logout_tooltip () {
+        logout_button.tooltip_markup = Granite.markup_accel_tooltip (
+            keybinding_settings.get_strv ("logout"), _("Log Out…")
+        );
+    }
+
+    private void on_logout_clicked () {
+        logout ();
+    }
+
+    // A row that isn't showing catches up when it next does
+    private void on_user_changed () {
+        if (get_mapped ()) {
+            update_state.begin ();
+        } else {
+            stale = true;
+        }
+    }
+
+    private void on_map () {
+        if (stale) {
+            update_state.begin ();
         }
     }
 
@@ -126,30 +136,32 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
     }
 
     public async void update_state () {
-        state = yield get_user_state ();
+        stale = false;
+        // What the account says is at hand; logind has to be asked
+        if (user != null) {
+            fullname_label.label = user.real_name;
+            avatar.text = user.real_name;
+            picture.show (user.get_icon_file ());
+            sensitive = !user.locked;
+        } else {
+            fullname_label.label = _("Guest");
+        }
 
+        state = yield get_user_state ();
         selectable = state != UserState.ACTIVE;
         activatable = state != UserState.ACTIVE;
 
-        if (state == UserState.ACTIVE || state == UserState.ONLINE || UserManager.get_current_user () == null) {
+        if (user != null && user.locked) {
+            status_label.label = _("Locked");
+        } else if (state == UserState.ACTIVE || state == UserState.ONLINE || UserManager.get_current_user () == null) {
             status_label.label = _("Logged in");
         } else {
             status_label.label = _("Logged out");
         }
 
-        if (user != null) {
-            fullname_label.label = user.real_name;
-            avatar.text = user.real_name;
-            avatar.custom_image = get_avatar_icon ();
-            sensitive = !user.locked;
-
-            if (user.locked) {
-                status_label.label = _("Locked");
-            }
-        } else {
-            fullname_label.label = _("Guest");
+        var list = parent as Gtk.ListBox;
+        if (list != null) {
+            list.invalidate_sort ();
         }
-
-        ((Gtk.ListBox) parent).invalidate_sort ();
     }
 }

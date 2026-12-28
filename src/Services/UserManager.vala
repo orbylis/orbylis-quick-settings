@@ -25,12 +25,7 @@ public class QuickSettings.UserManager : Object {
 
     public static async UserState get_user_state (uid_t uuid) {
         try {
-            var users = Login1Manager.get_default ().proxy.list_users ();
-            if (users == null) {
-                return UserState.OFFLINE;
-            }
-
-            foreach (var user in users) {
+            foreach (var user in yield Login1Manager.get_default ().list_users ()) {
                 if (((uid_t) user.uid) != uuid) {
                     continue;
                 }
@@ -39,14 +34,13 @@ public class QuickSettings.UserManager : Object {
                     return UserState.OFFLINE;
                 }
 
-                var user_interface = yield Bus.get_proxy<UserInterface> (
+                // Asked each time: logind doesn't announce changes of this property
+                UserInterface user_interface = yield Bus.get_proxy (
                     SYSTEM,
                     "org.freedesktop.login1",
-                    user.user_object
+                    user.user_object,
+                    DO_NOT_CONNECT_SIGNALS
                 );
-                if (user_interface == null) {
-                    return UserState.OFFLINE;
-                }
 
                 return UserState.to_enum (user_interface.state);
             }
@@ -59,11 +53,8 @@ public class QuickSettings.UserManager : Object {
 
     public static async UserState get_guest_state () {
         try {
-            var users = Login1Manager.get_default ().proxy.list_users ();
-            foreach (var user in users) {
-                var state = yield get_user_state (user.uid);
-                if (user.user_name.has_prefix ("guest-")
-                    && state == UserState.ACTIVE) {
+            foreach (var user in yield Login1Manager.get_default ().list_users ()) {
+                if (user.user_name.has_prefix ("guest-") && (yield get_user_state (user.uid)) == UserState.ACTIVE) {
                     return UserState.ACTIVE;
                 }
             }
@@ -126,13 +117,17 @@ public class QuickSettings.UserManager : Object {
             return tooltip_markup;
         }
 
-        var active_and_online_users = 0;
+        // Gathered first: an account may go away while logind is being asked
+        uid_t[] uids = {};
         foreach (unowned var user in get_usermanager ().list_users ()) {
-            if (user.system_account) {
-                continue;
+            if (!user.system_account) {
+                uids += user.uid;
             }
+        }
 
-            var state = yield get_user_state (user.uid);
+        var active_and_online_users = 0;
+        foreach (var uid in uids) {
+            var state = yield get_user_state (uid);
             if (state == ACTIVE || state == ONLINE) {
                 active_and_online_users++;
             }

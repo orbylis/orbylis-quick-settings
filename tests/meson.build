@@ -16,7 +16,7 @@ dbus_daemon = find_program('dbus-daemon', required: false)
 foreach name, test_sources : {
     'cast': ['CastToggleTest.vala', widgets / 'CastToggle.vala'],
     'tailscale': ['TailscaleToggleTest.vala', widgets / 'TailscaleToggle.vala'],
-    'battery-health': ['BatteryHealthToggleTest.vala', widgets / 'BatteryHealthToggle.vala', dbus / 'UPower.vala'],
+    'battery-health': ['BatteryHealthToggleTest.vala', 'Stall.vala', widgets / 'BatteryHealthToggle.vala', dbus / 'UPower.vala'],
     'tiling': ['TilingToggleTest.vala', widgets / 'TilingToggle.vala', dbus / 'GalaTiling.vala'],
 }
     exe = executable(
@@ -69,6 +69,24 @@ panel_tests = executable(
     build_by_default: false,
 )
 
+blocking_tests = executable(
+    'test-blocking',
+    'BlockingTest.vala', 'FakeServices.vala', 'Common.vala', 'Stall.vala', widget_sources, config_file, gresource,
+    dependencies: [
+        test_deps,
+        gtk_wayland_dep,
+        handy_dep,
+        wingpanel_dep,
+        packagekit_dep,
+        pantheon_desktop_shell_dep,
+        portal_dep,
+        wl_client_dep,
+        accountsservice_dep,
+        meson.get_compiler('vala').find_library('posix'),
+    ],
+    build_by_default: false,
+)
+
 sharing_tests = executable(
     'test-screen-sharing',
     'ScreenSharingTest.vala', meson.project_source_root() / 'src' / 'ScreenSharing' / 'Indicator.vala', config_file,
@@ -78,6 +96,8 @@ sharing_tests = executable(
 
 if dbus_daemon.found()
     test('panel', panel_tests, depends: test_schemas,
+        env: ['GSETTINGS_SCHEMA_DIR=' + meson.current_build_dir(), 'GSETTINGS_BACKEND=memory'])
+    test('blocking', blocking_tests, depends: test_schemas, timeout: 90,
         env: ['GSETTINGS_SCHEMA_DIR=' + meson.current_build_dir(), 'GSETTINGS_BACKEND=memory'])
     test('screen-sharing', sharing_tests)
 endif

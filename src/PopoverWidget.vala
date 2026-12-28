@@ -9,11 +9,15 @@ public class QuickSettings.PopoverWidget : Gtk.Box {
     private const string FDO_ACCOUNTS_NAME = "org.freedesktop.Accounts";
     private const string FDO_ACCOUNTS_PATH = "/org/freedesktop/Accounts";
 
+    // For the tests, which point it at a file of their own
+    public static string? cmdline_path;
+
     private Gtk.Popover? popover;
     private Gtk.Stack stack;
     private Gtk.Box main_box;
     private UserList accounts_view;
     private Gtk.Button current_user_button;
+    private bool? demo_mode;
 
     public PopoverWidget (Wingpanel.ServerType server_type) {
         Object (server_type: server_type);
@@ -181,7 +185,7 @@ public class QuickSettings.PopoverWidget : Gtk.Box {
     }
 
     public async void update_user_tooltip () {
-        if (server_type != SESSION || is_running_in_demo_mode ()) {
+        if (server_type != SESSION || (yield is_running_in_demo_mode ())) {
             current_user_button.tooltip_text = _("Not logged in");
             return;
         }
@@ -189,16 +193,19 @@ public class QuickSettings.PopoverWidget : Gtk.Box {
         current_user_button.tooltip_markup = yield UserManager.get_loggedin_tooltip_markup ();
     }
 
-    private bool is_running_in_demo_mode () {
-        var proc_cmdline = File.new_for_path ("/proc/cmdline");
-        try {
-            var @is = proc_cmdline.read ();
-            var dis = new DataInputStream (@is);
+    private async bool is_running_in_demo_mode () {
+        if (demo_mode != null) {
+            return demo_mode;
+        }
 
-            var line = dis.read_line ();
-            if ("boot=casper" in line || "boot=live" in line || "rd.live.image" in line) {
-                return true;
-            }
+        var proc_cmdline = File.new_for_path (cmdline_path ?? "/proc/cmdline");
+        try {
+            uint8[] contents;
+            yield proc_cmdline.load_contents_async (null, out contents, null);
+
+            unowned var line = (string) contents;
+            demo_mode = "boot=casper" in line || "boot=live" in line || "rd.live.image" in line;
+            return demo_mode;
         } catch (Error e) {
             critical ("Couldn't detect if running in Demo Mode: %s", e.message);
         }

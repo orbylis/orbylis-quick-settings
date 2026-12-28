@@ -36,7 +36,11 @@ namespace Fakes {
 
     [DBus (name = "org.freedesktop.login1.Manager")]
     public class Login : Object {
+        public signal void user_new (uint32 uid, ObjectPath path);
+        public signal void user_removed (uint32 uid, ObjectPath path);
+
         public LoginUser[] list_users () throws Error {
+            record ("ListUsers");
             return {
                 LoginUser () { uid = (uint32) Posix.getuid (), name = Environment.get_user_name (), path = new ObjectPath ("/user/self") },
                 LoginUser () { uid = 4001, name = "guest-abc", path = new ObjectPath ("/user/guest") }
@@ -146,6 +150,26 @@ namespace Fakes {
     public LoginSession own_session;
     public LoginSession guest_session;
     private DBusConnection connection;
+    private MainContext service_context;
+    public Login login;
+
+    /* What logind sends when someone signs in */
+    public void user_signed_in () {
+        login.user_new (4001, new ObjectPath ("/user/guest"));
+    }
+
+    /* Nothing is answered for `ms` */
+    public void freeze (uint ms) {
+        var started = new AsyncQueue<string> ();
+        var source = new IdleSource ();
+        source.set_callback (() => {
+            started.push ("frozen");
+            Thread.usleep (ms * 1000);
+            return Source.REMOVE;
+        });
+        source.attach (service_context);
+        started.pop ();
+    }
 
     /* What AccountsService sends when an account is edited */
     public void account_changed (string property, Variant value) throws Error {
@@ -167,6 +191,7 @@ namespace Fakes {
         new Thread<void> ("fakes", () => {
             var context = new MainContext ();
             context.push_thread_default ();
+            service_context = context;
             try {
                 connection = new DBusConnection.for_address_sync (
                     Environment.get_variable ("DBUS_SESSION_BUS_ADDRESS"),
@@ -176,7 +201,8 @@ namespace Fakes {
                 requester = connection;
                 own_session = new LoginSession () { state = "active" };
                 guest_session = new LoginSession () { state = "online" };
-                connection.register_object ("/org/freedesktop/login1", new Login ());
+                login = new Login ();
+                connection.register_object ("/org/freedesktop/login1", login);
                 connection.register_object ("/user/self", own_session);
                 connection.register_object ("/user/guest", guest_session);
                 connection.register_object ("/org/gnome/ScreenSaver", new ScreenSaver ());

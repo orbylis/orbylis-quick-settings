@@ -16,8 +16,18 @@ public class FakeUPower : Object {
         devices += path;
     }
 
+    [DBus (visible = false)]
+    public uint delay_ms = 0;
+    [DBus (visible = false)]
+    public ObjectPath[] announced_meanwhile = {};
+
     public ObjectPath[] enumerate_devices () throws Error {
-        return devices;
+        Thread.usleep (delay_ms * 1000);
+        var reply = devices;
+        foreach (var path in announced_meanwhile) {
+            device_added (path);
+        }
+        return reply;
     }
 }
 
@@ -172,6 +182,40 @@ private void test_refused_change () {
 
 private Gtk.Window window;
 
+/* A UPower that is slow to answer doesn't hold up the panel */
+private void test_slow_upower () {
+    wait_for (() => battery.charge_threshold_supported);
+    settle ();
+    window.destroy ();
+    upower.add (new ObjectPath (battery.path));
+
+    upower.delay_ms = 300;
+    var stall = new Stall ();
+    toggle = new QuickSettings.BatteryHealthToggle ();
+    assert_cmpint64 (stall.finish (500), CompareOperator.LT, Stall.LIMIT_MS);
+    window = show (toggle);
+    wait_for (() => toggle.visible);
+}
+
+/* Devices announced while the list is on its way are neither missed nor counted twice */
+private void test_added_during_listing () {
+    settle ();
+    window.destroy ();
+    upower.add (new ObjectPath (battery.path));
+    upower.announced_meanwhile = { new ObjectPath (battery.path), new ObjectPath (second.path) };
+
+    toggle = new QuickSettings.BatteryHealthToggle ();
+    window = show (toggle);
+    wait_for (() => toggle.visible);
+    settle ();
+    assert_false (toggle.active);
+    toggle.active = true;
+    wait_for (() => battery.charge_threshold_enabled && toggle.sensitive);
+    settle ();
+    assert_cmpint (battery.requests, CompareOperator.EQ, 1);
+    assert_cmpint (second.requests, CompareOperator.EQ, 1);
+}
+
 private void set_up (void* fixture) {
     registrations = {};
     upower = new FakeUPower ();
@@ -215,6 +259,8 @@ int main (string[] args) {
     suite.add (new TestCase ("switching", set_up, (fixture) => test_switching (), tear_down));
     suite.add (new TestCase ("second-battery", set_up, (fixture) => test_one_battery_without_the_limit (), tear_down));
     suite.add (new TestCase ("refused", set_up, (fixture) => test_refused_change (), tear_down));
+    suite.add (new TestCase ("slow", set_up, (fixture) => test_slow_upower (), tear_down));
+    suite.add (new TestCase ("added-during-listing", set_up, (fixture) => test_added_during_listing (), tear_down));
     TestSuite.get_root ().add_suite ((owned) suite);
     var status = Test.run ();
     service_loop.quit ();

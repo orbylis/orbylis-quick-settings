@@ -112,14 +112,16 @@ private void test_display_and_popover () {
 /* The list is built before the accounts service has answered */
 private void test_user_list () {
     var list = child_of_type<QuickSettings.UserList> (panel);
+    open_popover ();
+    child_of_type<Gtk.Stack> (panel).visible_child = list;
     until (() => has_text (list, "Test Person"), "current user");
     assert_false (has_text (list, "Guest"));
     var row = child_of_type<QuickSettings.UserRow> (list);
     assert_false (row.is_guest);
-    until (() => row.state == ACTIVE, "state");
+    until (() => has_text (list, "Logged in"), "state");
+    assert_cmpint (row.state, CompareOperator.EQ, UserState.ACTIVE);
     assert_false (row.selectable);
     assert_false (row.activatable);
-    assert_true (has_text (list, "Logged in"));
 }
 
 private void test_avatar_and_tooltip () {
@@ -145,6 +147,10 @@ private void test_avatar_and_tooltip () {
 
 private void test_account_changes () {
     var list = child_of_type<QuickSettings.UserList> (panel);
+    var stack = child_of_type<Gtk.Stack> (panel);
+    var main_page = stack.visible_child;
+    open_popover ();
+    stack.visible_child = list;
     var row = child_of_type<QuickSettings.UserRow> (list);
     var avatar_file = Path.build_filename (tmp, "avatar.png");
     try {
@@ -166,7 +172,8 @@ private void test_account_changes () {
     until (() => has_text (list, "Renamed Person"), "new name");
     until (() => has_text (list, "Locked"), "locked");
     assert_false (row.sensitive);
-    assert_nonnull (child_of_type<Adw.Avatar> (row).custom_image);
+    until (() => child_of_type<Adw.Avatar> (row).custom_image != null, "row picture");
+    stack.visible_child = main_page;
     until (() => child_of_type<Adw.Avatar> (child_of_type<QuickSettings.AvatarButton> (panel)).custom_image != null,
         "panel avatar");
     list.update_all ();
@@ -595,8 +602,10 @@ private void restore_account () {
     } catch (Error e) {
         error (e.message);
     }
-    var list = child_of_type<QuickSettings.UserList> (panel);
-    until (() => has_text (list, "Test Person"), "the old name");
+    until (() => {
+        var user = QuickSettings.UserManager.get_current_user ();
+        return user != null && user.real_name == "Test Person";
+    }, "the old name");
     Fakes.guest_session.state = "online";
 }
 

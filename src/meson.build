@@ -18,6 +18,8 @@ sources = [
     'DBus' / 'SessionInterface.vala',
     'DBus' / 'UPower.vala',
     'DBus' / 'UserInterface.vala',
+    'Services' / 'AvatarLoader.vala',
+    'Services' / 'OfflineUpdates.vala',
     'Services' / 'UserManager.vala',
     'Widgets' / 'AvatarButton.vala',
     'Widgets' / 'BatteryHealthToggle.vala',

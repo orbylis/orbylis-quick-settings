@@ -5,7 +5,7 @@
 
 [DBus (name = "org.freedesktop.UPower")]
 private interface QuickSettings.UPower : DBusProxy {
-    public abstract ObjectPath[] enumerate_devices () throws Error;
+    public abstract async ObjectPath[] enumerate_devices () throws Error;
     public signal void device_added (ObjectPath device_path);
 }
 

@@ -6,5 +6,5 @@
 /* Power and system control */
 [DBus (name = "org.gnome.ScreenSaver")]
 interface QuickSettings.LockInterface : Object {
-    public abstract void lock () throws GLib.Error;
+    public abstract async void lock () throws GLib.Error;
 }
