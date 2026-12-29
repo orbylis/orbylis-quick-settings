@@ -1,14 +1,14 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* The Cast tile against a fake audio sharing service */
 
-private const string PATH = "/com/oculusdesktop/AudioNetwork1";
-private const string IFACE = "com.oculusdesktop.AudioNetwork1";
+private const string PATH = "/org/orbylis/AudioNetwork1";
+private const string IFACE = "org.orbylis.AudioNetwork1";
 
-[DBus (name = "com.oculusdesktop.AudioNetwork1")]
+[DBus (name = "org.orbylis.AudioNetwork1")]
 public class FakeAudioNetwork : Object {
     public string cast_devices { get; set; default = "[]"; }
     public string cast_state { get; set; default = "{}"; }
@@ -132,7 +132,7 @@ private void set_up (void* fixture) {
     } catch (Error e) {
         error (e.message);
     }
-    own_name ("com.oculusdesktop.AudioNetwork1");
+    own_name ("org.orbylis.AudioNetwork1");
     toggle = new QuickSettings.CastToggle ();
     window = show (toggle);
 }
@@ -140,7 +140,7 @@ private void set_up (void* fixture) {
 private void tear_down (void* fixture) {
     window.destroy ();
     toggle = null;
-    release_name ("com.oculusdesktop.AudioNetwork1");
+    release_name ("org.orbylis.AudioNetwork1");
     assert_true (bus.unregister_object (registration));
     /* Let what was still on its way arrive before the next case */
     settle ();

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* The indicator, its popover and dialogs against fake services. The cases share one indicator, as the panel does (it
@@ -288,7 +288,7 @@ private void test_settings_bindings () {
     a11y.set_boolean ("screen-reader-enabled", true);
     until (() => tile (panel, "Screen Reader").active, "screen reader");
 
-    var colors = new Settings ("io.elementary.settings-daemon.prefers-color-scheme");
+    var colors = new Settings ("org.orbylis.settings-daemon.prefers-color-scheme");
     var dark = tile (panel, "Dark Mode");
     dark.active = true;
     assert_cmpint (colors.get_enum ("color-scheme"), CompareOperator.EQ, Granite.Settings.ColorScheme.DARK);
@@ -305,7 +305,7 @@ private void test_settings_bindings () {
     until (() => rotation.active, "rotation lock from settings");
     assert_cmpstr (lock_image.icon_name, CompareOperator.EQ, "quick-settings-rotation-locked-symbolic");
 
-    var own = new Settings ("io.elementary.desktop.quick-settings");
+    var own = new Settings ("org.orbylis.desktop.quick-settings");
     own.set_boolean ("show-a11y", false);
     until (() => tile (panel, "Screen Reader") == null, "hidden accessibility tiles");
     assert_null (child_of_type<QuickSettings.TextScale> (panel));
@@ -463,7 +463,7 @@ private void test_graphics_switching () {
     mode_button (graphics, "Intel").active = true;
     assert_true ("turned off" in mode_dialog ().secondary_text);
     answer (1);
-    until (() => pkexec_log () == "/usr/libexec/oculus-gpu-mode set intel\n", "helper");
+    until (() => pkexec_log () == "/usr/libexec/orbylis-gpu-mode set intel\n", "helper");
     pump (300);
     assert_cmpint (Fakes.count ("Reboot true"), CompareOperator.EQ, 0);
 
@@ -489,9 +489,9 @@ private uint subscription;
 private uint open_dialog (uint type) {
     uint failed = 2;
     client.call.begin (
-        "com.oculusdesktop.wingpanel.session.EndSessionDialog",
-        "/com/oculusdesktop/wingpanel/session/EndSessionDialog",
-        "com.oculusdesktop.wingpanel.session.EndSessionDialog", "Open",
+        "org.orbylis.wingpanel.session.EndSessionDialog",
+        "/org/orbylis/wingpanel/session/EndSessionDialog",
+        "org.orbylis.wingpanel.session.EndSessionDialog", "Open",
         new Variant ("(uuu@ao)", type, 0, 0, new Variant.objv ({})), null, DBusCallFlags.NONE, -1, null,
         (o, res) => {
             try {
@@ -513,7 +513,7 @@ private QuickSettings.EndSessionDialog end_dialog () {
 
 private void test_end_session_dialog () {
     string[] signals = {};
-    subscription = client.signal_subscribe (null, "com.oculusdesktop.wingpanel.session.EndSessionDialog", null, null,
+    subscription = client.signal_subscribe (null, "org.orbylis.wingpanel.session.EndSessionDialog", null, null,
         null, DBusSignalFlags.NONE, (c, sender, path, iface, name, parameters) => signals += name);
 
     assert_cmpuint (open_dialog (3), CompareOperator.EQ, 1); // hibernate and suspend are not offered
@@ -575,7 +575,7 @@ private void test_greeter () {
     assert_nonnull (tile (greeter, "Screen Reader"));
     assert_null (child_of_type<QuickSettings.GraphicsMode> (greeter));
     // The login screen offers them whatever the setting says
-    new Settings ("io.elementary.desktop.quick-settings").set_boolean ("show-a11y", false);
+    new Settings ("org.orbylis.desktop.quick-settings").set_boolean ("show-a11y", false);
     pump (100);
     assert_nonnull (tile (greeter, "Screen Reader"));
     assert_null (child_of_type<QuickSettings.AvatarButton> (greeter));
@@ -614,14 +614,14 @@ private void reset_settings () {
         "org.gnome.settings-daemon.plugins.media-keys", "screensaver",
         "org.gnome.desktop.a11y.applications", "screen-keyboard-enabled",
         "org.gnome.desktop.a11y.applications", "screen-reader-enabled",
-        "io.elementary.settings-daemon.prefers-color-scheme", "color-scheme",
+        "org.orbylis.settings-daemon.prefers-color-scheme", "color-scheme",
         "org.gnome.settings-daemon.peripherals.touchscreen", "orientation-lock",
         "org.gnome.desktop.interface", "text-scaling-factor"
     };
     for (int i = 0; i < keys.length; i += 2) {
         new Settings (keys[i]).reset (keys[i + 1]);
     }
-    new Settings ("io.elementary.desktop.quick-settings").set_boolean ("show-a11y", true);
+    new Settings ("org.orbylis.desktop.quick-settings").set_boolean ("show-a11y", true);
 }
 
 private void tear_down (void* fixture) {
@@ -693,7 +693,7 @@ int main (string[] args) {
     client = bus;
     Fakes.start ();
 
-    app = new Gtk.Application ("com.oculusdesktop.QuickSettingsTest", NON_UNIQUE);
+    app = new Gtk.Application ("org.orbylis.QuickSettingsTest", NON_UNIQUE);
     try {
         app.register ();
     } catch (Error e) {
@@ -717,7 +717,7 @@ int main (string[] args) {
     until (() => {
         try {
             var reply = bus.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                "NameHasOwner", new Variant ("(s)", "com.oculusdesktop.wingpanel.session.EndSessionDialog"),
+                "NameHasOwner", new Variant ("(s)", "org.orbylis.wingpanel.session.EndSessionDialog"),
                 null, DBusCallFlags.NONE, -1);
             return reply.get_child_value (0).get_boolean ();
         } catch (Error e) {

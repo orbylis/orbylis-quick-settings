@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
@@ -32,7 +32,7 @@ public class QuickSettings.TilingToggle : SettingsToggle {
 
     private async void setup () {
         try {
-            tiling = yield Bus.get_proxy (SESSION, "com.oculusdesktop.gala.Tiling", "/com/oculusdesktop/gala/Tiling");
+            tiling = yield Bus.get_proxy (SESSION, "org.orbylis.gala.Tiling", "/org/orbylis/gala/Tiling");
             tiling_enabled = tiling.enabled;
             tiling.changed.connect ((value) => {
                 tiling_enabled = value;

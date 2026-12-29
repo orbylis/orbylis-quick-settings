@@ -1,10 +1,10 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* Connect or disconnect Tailscale. Only shown once Tailscale has been turned on (in onboarding or Settings > Network),
- * since the service that talks to it, oculus-tailscale, is what tells us whether it exists. */
+ * since the service that talks to it, orbylis-tailscale, is what tells us whether it exists. */
 public class QuickSettings.TailscaleToggle : SettingsToggle {
     private DBusProxy? service = null;
     private bool updating = false;
@@ -16,7 +16,7 @@ public class QuickSettings.TailscaleToggle : SettingsToggle {
     }
 
     construct {
-        icon_name = "com.oculusdesktop.tailscale-symbolic";
+        icon_name = "org.orbylis.tailscale-symbolic";
         settings_uri = "settings://network";
         visible = false;
 
@@ -49,7 +49,7 @@ public class QuickSettings.TailscaleToggle : SettingsToggle {
 
         DBusProxy.create_for_bus.begin (
             BusType.SESSION, DBusProxyFlags.DO_NOT_AUTO_START, null,
-            "com.oculusdesktop.tailscale", "/com/oculusdesktop/Tailscale1", "com.oculusdesktop.Tailscale1", null,
+            "org.orbylis.tailscale", "/org/orbylis/Tailscale1", "org.orbylis.Tailscale1", null,
             (obj, res) => {
                 try {
                     service = DBusProxy.create_for_bus.end (res);
@@ -85,13 +85,13 @@ public class QuickSettings.TailscaleToggle : SettingsToggle {
         var paused = service.get_cached_property ("ExitNodePaused");
         var using_exit_node = state == "Running" && exit_node != null && exit_node.get_string () != "";
         if (paused != null && paused.get_boolean ()) {
-            icon_name = "com.oculusdesktop.tailscale-paused-symbolic";
+            icon_name = "org.orbylis.tailscale-paused-symbolic";
         } else if (using_exit_node) {
-            icon_name = "com.oculusdesktop.tailscale-exit-node-symbolic";
+            icon_name = "org.orbylis.tailscale-exit-node-symbolic";
         } else if (state == "Running" || state == "Starting") {
-            icon_name = "com.oculusdesktop.tailscale-symbolic";
+            icon_name = "org.orbylis.tailscale-symbolic";
         } else {
-            icon_name = "com.oculusdesktop.tailscale-disconnected-symbolic";
+            icon_name = "org.orbylis.tailscale-disconnected-symbolic";
         }
 
         // Only a parent may turn Tailscale on or off on a managed computer

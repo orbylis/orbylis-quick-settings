@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  * SPDX-FileCopyrightText: 2024 elementary, Inc. (https://elementary.io)
  *
- * Oculus Desktop: greetd runs a single session per seat, so there is no
+ * Orbylis Desktop: greetd runs a single session per seat, so there is no
  * user switching or guest session (no org.freedesktop.DisplayManager).
  * Only the current user row (with Log Out) and the settings link remain.
  */

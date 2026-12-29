@@ -1,9 +1,9 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-[DBus (name = "com.oculusdesktop.gala.Tiling")]
+[DBus (name = "org.orbylis.gala.Tiling")]
 private interface QuickSettings.GalaTiling : DBusProxy {
     public abstract bool enabled { owned get; }
     public signal void changed (bool enabled);

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* Play this computer's sound, or its screen with sound, on a Chromecast or a TV with one built in. Shown once the audio
@@ -47,7 +47,7 @@ public class QuickSettings.CastToggle : SettingsToggle {
 
         DBusProxy.create_for_bus.begin (
             BusType.SESSION, DBusProxyFlags.DO_NOT_AUTO_START, null,
-            "com.oculusdesktop.AudioNetwork1", "/com/oculusdesktop/AudioNetwork1", "com.oculusdesktop.AudioNetwork1", null,
+            "org.orbylis.AudioNetwork1", "/org/orbylis/AudioNetwork1", "org.orbylis.AudioNetwork1", null,
             (obj, res) => {
                 try {
                     service = DBusProxy.create_for_bus.end (res);

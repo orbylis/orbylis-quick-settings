@@ -15,7 +15,7 @@ public class QuickSettings.DarkModeToggle: SettingsToggle {
         settings_uri = "settings://desktop/appearance";
         add_css_class ("color-scheme");
 
-        var settings = new GLib.Settings ("io.elementary.settings-daemon.prefers-color-scheme");
+        var settings = new GLib.Settings ("org.orbylis.settings-daemon.prefers-color-scheme");
 
         active = settings.get_enum ("color-scheme") == Granite.Settings.ColorScheme.DARK;
         settings.changed["color-scheme"].connect (() => {

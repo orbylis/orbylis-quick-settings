@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* The screen sharing indicator against a fake Gala */
@@ -10,7 +10,7 @@ extern void assert_cmpint64 (int64 n1, CompareOperator cmp, int64 n2);
 
 private delegate bool Check ();
 
-[DBus (name = "com.oculusdesktop.gala.RemoteAccess")]
+[DBus (name = "org.orbylis.gala.RemoteAccess")]
 public class FakeRemoteAccess : Object {
     [DBus (visible = false)]
     public bool sharing = true;
@@ -90,11 +90,11 @@ int main (string[] args) {
         uint name = 0;
         try {
             var bus = Bus.get_sync (BusType.SESSION);
-            bus.register_object ("/com/oculusdesktop/gala/RemoteAccess", fake);
+            bus.register_object ("/org/orbylis/gala/RemoteAccess", fake);
         } catch (Error e) {
             error (e.message);
         }
-        name = Bus.own_name (SESSION, "com.oculusdesktop.gala", NONE);
+        name = Bus.own_name (SESSION, "org.orbylis.gala", NONE);
 
         wait_for (() => indicator.visible);
         stop.clicked ();

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema path="/io/elementary/desktop/quick-settings/" id="io.elementary.desktop.quick-settings">
+  <schema path="/org/orbylis/desktop/quick-settings/" id="org.orbylis.desktop.quick-settings">
     <key type="b" name="show-a11y">
       <default>true</default>
       <summary>Whether to show Universal Access settings</summary>

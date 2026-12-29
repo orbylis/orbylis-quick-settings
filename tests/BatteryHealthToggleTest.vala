@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* The Battery Health tile against a fake UPower */
@@ -172,7 +172,7 @@ private void test_refused_change () {
     battery.report (true);
     wait_for (() => toggle.active);
     battery.refuse = true;
-    Test.expect_message ("com.oculusdesktop.quick-settings", LogLevelFlags.LEVEL_WARNING, "*battery health mode*");
+    Test.expect_message ("org.orbylis.quick-settings", LogLevelFlags.LEVEL_WARNING, "*battery health mode*");
     toggle.active = false;
     /* The tile goes back to what the hardware really does */
     wait_for (() => toggle.active && toggle.sensitive);

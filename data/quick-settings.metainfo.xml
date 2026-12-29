@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2024 elementary, Inc. <contact@elementary.io> -->
 <component type="addon">
-  <id>com.oculusdesktop.quick-settings</id>
-  <translation type="gettext">com.oculusdesktop.quick-settings</translation>
-  <extends>com.oculusdesktop.wingpanel</extends>
+  <id>org.orbylis.quick-settings</id>
+  <translation type="gettext">org.orbylis.quick-settings</translation>
+  <extends>org.orbylis.panel</extends>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0+</project_license>
   <compulsory_for_desktop>Pantheon</compulsory_for_desktop>
@@ -16,19 +16,19 @@
   <icon type="stock">preferences-system</icon>
 
 
-  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
-  <url type="help">https://oculusdesktop.com/help</url>
-  <url type="homepage">https://oculusdesktop.com/</url>
+  <url type="bugtracker">https://github.com/orbylis/issues/issues</url>
+  <url type="help">https://orbylis.org/help</url>
+  <url type="homepage">https://orbylis.org/</url>
 
-  <developer id="com.oculusdesktop">
-    <name>Oculus Desktop Project</name>
+  <developer id="org.orbylis">
+    <name>Orbylis Desktop Project</name>
   </developer>
-  <project_group>Oculus Desktop</project_group>
+  <project_group>Orbylis Desktop</project_group>
 
   <releases>
     <release version="27.0" date="2026-12-05" urgency="medium">
       <description>
-        <p>Part of Oculus Desktop 27.0.</p>
+        <p>Part of Orbylis Desktop 27.0.</p>
       </description>
     </release>
     <release version="1.4.0" date="2026-01-27" urgency="medium">

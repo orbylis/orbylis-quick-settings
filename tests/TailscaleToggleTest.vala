@@ -1,14 +1,14 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
-/* The Tailscale tile against a fake oculus-tailscale service */
+/* The Tailscale tile against a fake orbylis-tailscale service */
 
-private const string PATH = "/com/oculusdesktop/Tailscale1";
-private const string IFACE = "com.oculusdesktop.Tailscale1";
+private const string PATH = "/org/orbylis/Tailscale1";
+private const string IFACE = "org.orbylis.Tailscale1";
 
-[DBus (name = "com.oculusdesktop.Tailscale1")]
+[DBus (name = "org.orbylis.Tailscale1")]
 public class FakeTailscale : Object {
     public string state { get; set; default = "Stopped"; }
     public string exit_node { get; set; default = ""; }
@@ -37,14 +37,14 @@ private void test_switching () {
     wait_for (() => toggle.visible);
     assert_false (toggle.active);
     assert_true (toggle.sensitive);
-    assert_cmpstr (toggle.icon_name, CompareOperator.EQ, "com.oculusdesktop.tailscale-disconnected-symbolic");
+    assert_cmpstr (toggle.icon_name, CompareOperator.EQ, "org.orbylis.tailscale-disconnected-symbolic");
 
     toggle.active = true;
     wait_for (() => fake.calls ().length == 1);
     assert_cmpstr (fake.calls ()[0], CompareOperator.EQ, "Up");
 
     change ("State", "Running");
-    wait_for (() => toggle.icon_name == "com.oculusdesktop.tailscale-symbolic");
+    wait_for (() => toggle.icon_name == "org.orbylis.tailscale-symbolic");
     assert_true (toggle.active);
     settle ();
     assert_cmpint (fake.calls ().length, CompareOperator.EQ, 1);
@@ -58,12 +58,12 @@ private void test_exit_node () {
     wait_for (() => toggle.visible);
     change ("State", "Running");
     change ("ExitNode", "100.0.0.2");
-    wait_for (() => toggle.icon_name == "com.oculusdesktop.tailscale-exit-node-symbolic");
+    wait_for (() => toggle.icon_name == "org.orbylis.tailscale-exit-node-symbolic");
     assert_cmpstr (toggle.tooltip_text, CompareOperator.EQ, "Connected, using an exit node");
 
     change ("ExitNode", "");
     change ("ExitNodePaused", true);
-    wait_for (() => toggle.icon_name == "com.oculusdesktop.tailscale-paused-symbolic");
+    wait_for (() => toggle.icon_name == "org.orbylis.tailscale-paused-symbolic");
     assert_true (toggle.tooltip_text.has_prefix ("Connected, exit node paused"));
     change ("ExitNodePaused", false);
 }
@@ -101,7 +101,7 @@ private void set_up (void* fixture) {
     } catch (Error e) {
         error (e.message);
     }
-    own_name ("com.oculusdesktop.tailscale");
+    own_name ("org.orbylis.tailscale");
     toggle = new QuickSettings.TailscaleToggle ();
     window = show (toggle);
 }
@@ -109,7 +109,7 @@ private void set_up (void* fixture) {
 private void tear_down (void* fixture) {
     window.destroy ();
     toggle = null;
-    release_name ("com.oculusdesktop.tailscale");
+    release_name ("org.orbylis.tailscale");
     assert_true (bus.unregister_object (registration));
     /* Let what was still on its way arrive before the next case */
     settle ();

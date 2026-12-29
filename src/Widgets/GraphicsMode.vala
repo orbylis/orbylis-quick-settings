@@ -1,16 +1,16 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2025 Oculus Desktop
+ * SPDX-FileCopyrightText: 2025 Orbylis Desktop
  */
 
 /**
  * Graphics mode of a laptop with an integrated and an NVIDIA GPU: integrated only, Hybrid or NVIDIA only.
- * The state is /run/oculus/gpu-mode.json and changes go through `pkexec /usr/libexec/oculus-gpu-mode set MODE`.
+ * The state is /run/orbylis/gpu-mode.json and changes go through `pkexec /usr/libexec/orbylis-gpu-mode set MODE`.
  * A new mode applies after a restart, so choosing one asks for confirmation first.
  */
 public class QuickSettings.GraphicsMode : Gtk.Box {
-    private const string STATUS_PATH = "/run/oculus/gpu-mode.json";
-    private const string HELPER = "/usr/libexec/oculus-gpu-mode";
+    private const string STATUS_PATH = "/run/orbylis/gpu-mode.json";
+    private const string HELPER = "/usr/libexec/orbylis-gpu-mode";
 
     // For the tests, which point it at a file of their own
     public static string? status_path;

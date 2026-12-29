@@ -13,7 +13,7 @@
     </description>
 
     <!-- Opcodes 0 and 1 were get_panel and get_widget. Panels and widgets now use wlr-layer-shell and
-         oculus-desktop-shell-v1. The slots stay so that the opcodes of the requests below do not change. -->
+         orbylis-desktop-shell-v1. The slots stay so that the opcodes of the requests below do not change. -->
     <request name="removed_get_panel">
       <description summary="removed, do not use">
         Removed. Sending this request is a protocol error.

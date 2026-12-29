@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /* The Auto-Tiling tile against a fake Gala */
 
-[DBus (name = "com.oculusdesktop.gala.Tiling")]
+[DBus (name = "org.orbylis.gala.Tiling")]
 public class FakeGala : Object {
     public bool enabled { get; private set; default = true; }
 
@@ -61,7 +61,7 @@ private void test_gala_goes_away () {
     wait_for (() => toggle.visible && toggle.active);
     try {
         bus.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReleaseName",
-            new Variant ("(s)", "com.oculusdesktop.gala.Tiling"), null, DBusCallFlags.NONE, -1);
+            new Variant ("(s)", "org.orbylis.gala.Tiling"), null, DBusCallFlags.NONE, -1);
     } catch (Error e) {
         error (e.message);
     }
@@ -75,11 +75,11 @@ private Gtk.Window window;
 private void set_up (void* fixture) {
     fake = new FakeGala ();
     try {
-        registration = bus.register_object ("/com/oculusdesktop/gala/Tiling", fake);
+        registration = bus.register_object ("/org/orbylis/gala/Tiling", fake);
     } catch (Error e) {
         error (e.message);
     }
-    own_name ("com.oculusdesktop.gala.Tiling");
+    own_name ("org.orbylis.gala.Tiling");
     toggle = new QuickSettings.TilingToggle ();
     window = show (toggle);
 }
@@ -87,7 +87,7 @@ private void set_up (void* fixture) {
 private void tear_down (void* fixture) {
     window.destroy ();
     toggle = null;
-    release_name ("com.oculusdesktop.gala.Tiling");
+    release_name ("org.orbylis.gala.Tiling");
     assert_true (bus.unregister_object (registration));
     /* Let what was still on its way arrive before the next case */
     settle ();

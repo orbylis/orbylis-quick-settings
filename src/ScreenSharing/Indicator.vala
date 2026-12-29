@@ -1,9 +1,9 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-[DBus (name = "com.oculusdesktop.gala.RemoteAccess")]
+[DBus (name = "org.orbylis.gala.RemoteAccess")]
 private interface ScreenSharing.RemoteAccess : DBusProxy {
     public signal void active_changed (bool active);
 
@@ -12,7 +12,7 @@ private interface ScreenSharing.RemoteAccess : DBusProxy {
 }
 
 /**
- * Oculus Desktop: shown only while something is controlling or recording the screen.
+ * Orbylis Desktop: shown only while something is controlling or recording the screen.
  */
 public class ScreenSharing.Indicator : Wingpanel.Indicator {
     private Gtk.Image? icon = null;
@@ -28,7 +28,7 @@ public class ScreenSharing.Indicator : Wingpanel.Indicator {
 
     construct {
         Bus.watch_name (
-            SESSION, "com.oculusdesktop.gala", NONE,
+            SESSION, "org.orbylis.gala", NONE,
             () => connect_to_gala.begin (),
             () => {
                 remote_access = null;
@@ -40,7 +40,7 @@ public class ScreenSharing.Indicator : Wingpanel.Indicator {
     private async void connect_to_gala () {
         try {
             remote_access = yield Bus.get_proxy<RemoteAccess> (
-                SESSION, "com.oculusdesktop.gala", "/com/oculusdesktop/gala/RemoteAccess"
+                SESSION, "org.orbylis.gala", "/org/orbylis/gala/RemoteAccess"
             );
             remote_access.active_changed.connect ((active) => visible = active);
             visible = yield remote_access.get_active ();

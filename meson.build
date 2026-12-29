@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.quick-settings',
+    'org.orbylis.quick-settings',
     'vala', 'c',
     version: '27.0'
 )

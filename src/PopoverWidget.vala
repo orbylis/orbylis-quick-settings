@@ -138,7 +138,7 @@ public class QuickSettings.PopoverWidget : Gtk.Box {
         applications_settings.bind ("screen-keyboard-enabled", onscreen_keyboard, "active", DEFAULT);
         applications_settings.bind ("screen-reader-enabled", screen_reader, "active", DEFAULT);
 
-        var glib_settings = new Settings ("io.elementary.desktop.quick-settings");
+        var glib_settings = new Settings ("org.orbylis.desktop.quick-settings");
 
         if (server_type == GREETER || glib_settings.get_boolean ("show-a11y")) {
             toggle_box.append (screen_reader);
