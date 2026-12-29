@@ -6,7 +6,7 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
   ]]></copyright>
 
-  <interface name="io_elementary_pantheon_shell_v1" version="1">
+  <interface name="org_orbylis_shell_v1" version="1">
     <description summary="create panel, widget and get more control">
       This interface is used by the Pantheon Wayland shell to communicate with
       the compositor.
@@ -30,12 +30,12 @@
       <description summary="create a desktop-specific surface from a surface">
         Create a desktop-specific surface from an existing surface.
       </description>
-      <arg name="output" type="new_id" interface="io_elementary_pantheon_extended_behavior_v1"/>
+      <arg name="output" type="new_id" interface="org_orbylis_extended_behavior_v1"/>
       <arg name="surface" type="object" interface="wl_surface"/>
     </request>
   </interface>
 
-  <interface name="io_elementary_pantheon_extended_behavior_v1" version="1">
+  <interface name="org_orbylis_extended_behavior_v1" version="1">
     <request name="destroy" type="destructor"/>
 
     <request name="set_keep_above">

@@ -5,9 +5,9 @@
  */
 
 namespace PantheonDesktop {
-    [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "struct io_elementary_pantheon_shell_v1", cprefix = "io_elementary_pantheon_shell_v1_", free_function = "io_elementary_pantheon_shell_v1_destroy")]
+    [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "struct org_orbylis_shell_v1", cprefix = "org_orbylis_shell_v1_", free_function = "org_orbylis_shell_v1_destroy")]
     public class Shell : Wl.Proxy {
-        [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "io_elementary_pantheon_shell_v1_interface")]
+        [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "org_orbylis_shell_v1_interface")]
         public static Wl.Interface iface;
         public void set_user_data (void* user_data);
         public void* get_user_data ();
@@ -15,9 +15,9 @@ namespace PantheonDesktop {
         public PantheonDesktop.ExtendedBehavior get_extended_behavior (Wl.Surface surface);
 
     }
-    [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "struct io_elementary_pantheon_extended_behavior_v1", cprefix = "io_elementary_pantheon_extended_behavior_v1_", free_function = "io_elementary_pantheon_extended_behavior_v1_destroy")]
+    [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "struct org_orbylis_extended_behavior_v1", cprefix = "org_orbylis_extended_behavior_v1_", free_function = "org_orbylis_extended_behavior_v1_destroy")]
     public class ExtendedBehavior : Wl.Proxy {
-        [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "io_elementary_pantheon_extended_behavior_v1_interface")]
+        [CCode (cheader_filename = "pantheon-desktop-shell-client-protocol.h", cname = "org_orbylis_extended_behavior_v1_interface")]
         public static Wl.Interface iface;
         public void set_user_data (void* user_data);
         public void* get_user_data ();

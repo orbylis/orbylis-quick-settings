@@ -153,7 +153,7 @@ public class QuickSettings.EndSessionDialog : Granite.MessageDialog {
     }
 
     public void registry_handle_global (Wl.Registry wl_registry, uint32 name, string @interface, uint32 version) {
-        if (@interface == "io_elementary_pantheon_shell_v1") {
+        if (@interface == "org_orbylis_shell_v1") {
             var desktop_shell = wl_registry.bind<PantheonDesktop.Shell> (name, ref PantheonDesktop.Shell.iface, uint32.min (version, 1));
             unowned var surface = get_surface ();
             if (surface is Gdk.Wayland.Surface) {
