@@ -291,10 +291,10 @@ private void test_settings_bindings () {
     var colors = new Settings ("org.orbylis.settings-daemon.prefers-color-scheme");
     var dark = tile (panel, "Dark Mode");
     dark.active = true;
-    assert_cmpint (colors.get_enum ("color-scheme"), CompareOperator.EQ, Granite.Settings.ColorScheme.DARK);
+    assert_cmpstr (colors.get_string ("color-scheme"), CompareOperator.EQ, "prefer-dark");
     dark.active = false;
-    assert_cmpint (colors.get_enum ("color-scheme"), CompareOperator.EQ, Granite.Settings.ColorScheme.NO_PREFERENCE);
-    colors.set_enum ("color-scheme", Granite.Settings.ColorScheme.DARK);
+    assert_cmpstr (colors.get_string ("color-scheme"), CompareOperator.EQ, "no-preference");
+    colors.set_string ("color-scheme", "prefer-dark");
     until (() => dark.active, "dark mode from settings");
 
     var touchscreen = new Settings ("org.gnome.settings-daemon.peripherals.touchscreen");

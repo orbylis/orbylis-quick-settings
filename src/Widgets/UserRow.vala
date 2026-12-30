@@ -33,7 +33,7 @@ public class QuickSettings.UserRow : Gtk.ListBoxRow {
             valign = Gtk.Align.END,
             halign = Gtk.Align.START
         };
-        fullname_label.add_css_class (Granite.STYLE_CLASS_H3_LABEL);
+        fullname_label.add_css_class ("title-3");
 
         status_label = new Gtk.Label (null) {
             valign = Gtk.Align.START,

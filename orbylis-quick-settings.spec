@@ -22,7 +22,7 @@ BuildRequires:  pkgconfig(accountsservice)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
-BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk4-wayland)
 BuildRequires:  pkgconfig(libadwaita-1)
@@ -30,7 +30,7 @@ BuildRequires:  pkgconfig(libportal)
 BuildRequires:  pkgconfig(packagekit-glib2)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-scanner)
-BuildRequires:  pkgconfig(wingpanel-9)
+BuildRequires:  pkgconfig(orbylispanel)
 
 %description
 The panel menu with the settings people change often and the session buttons.
@@ -57,7 +57,7 @@ xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- meson test -C %{_vpat
 
 %files -f org.orbylis.quick-settings.lang
 %license LICENSE
-%{_libdir}/wingpanel-9/
+%{_libdir}/orbylispanel/
 %{_datadir}/glib-2.0/schemas/quick-settings.gschema.xml
 %{_metainfodir}/org.orbylis.quick-settings.metainfo.xml
 

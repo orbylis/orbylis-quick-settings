@@ -17,16 +17,16 @@ public class QuickSettings.DarkModeToggle: SettingsToggle {
 
         var settings = new GLib.Settings ("org.orbylis.settings-daemon.prefers-color-scheme");
 
-        active = settings.get_enum ("color-scheme") == Granite.Settings.ColorScheme.DARK;
+        active = settings.get_string ("color-scheme") == "prefer-dark";
         settings.changed["color-scheme"].connect (() => {
-            active = settings.get_enum ("color-scheme") == Granite.Settings.ColorScheme.DARK;
+            active = settings.get_string ("color-scheme") == "prefer-dark";
         });
 
         notify["active"].connect (() => {
             if (active) {
-                settings.set_enum ("color-scheme", Granite.Settings.ColorScheme.DARK);
+                settings.set_string ("color-scheme", "prefer-dark");
             } else {
-                settings.set_enum ("color-scheme", Granite.Settings.ColorScheme.NO_PREFERENCE);
+                settings.set_string ("color-scheme", "no-preference");
             }
         });
     }
